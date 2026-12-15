@@ -74,7 +74,8 @@ require(["vs/editor/editor.main"], function () {
     editor = monaco.editor.create(document.getElementById("jsoneditor"), {
       value: "{}",
       language: "json",
-      theme: "vs-light"
+      theme: "vs-light",
+      automaticLayout: true
     });
 
     if (resolved.folder !== "latest") {
@@ -325,7 +326,7 @@ function validate() {
 
   if (typeof ajv_validate !== 'function') {
     result.innerHTML = `
-      <p class="message">
+      <p class="message error-result font-bold">
         The selected schema could not be loaded for validation.<br>
         Please choose another schema version or upload a custom schema.
       </p>`;
@@ -336,7 +337,7 @@ function validate() {
 
   if (!json) {
     result.innerHTML = `
-      <p class="message">
+      <p class="message warning-result font-bold">
         No JSON data provided. Please enter valid JSON before running validation.
       </p>`;
     return;
@@ -347,7 +348,7 @@ function validate() {
       parsed = JSON.parse(json);
     } catch (e) {
       result.innerHTML = `
-        <p class="message">
+        <p class="message error-result font-bold">
           The JSON format is invalid. Please check your syntax.<br>
           To help identify the issue, enable error highlighting using the button in the bottom-left corner.
         </p>`;
@@ -380,14 +381,14 @@ function validateSingle(obj, result) {
   if (!valid) {
     result.innerHTML = formatValidationErrors(ajv_validate.errors) + "<br/>";
   } else {
-    result.innerHTML = "<p class=\"message\">The JSON is valid and conforms to the selected schema.</p>";
+    result.innerHTML = "<p class=\"message valid-result font-bold\">The JSON is valid and conforms to the selected schema.</p>";
   }
 }
 
 function validateArray(items, result) {
   if (items.length === 0) {
     result.innerHTML = `
-      <p class="message">
+      <p class="message warning-result font-bold">
         The array is empty. Please provide at least one JSON object to validate.
       </p>`;
     return;
@@ -407,7 +408,7 @@ function validateArray(items, result) {
   });
 
   if (invalidCount === 0) {
-    result.innerHTML = `<p class="message">All ${items.length} objects in the array are valid and conform to the selected schema.</p>`;
+    result.innerHTML = `<p class="message valid-result font-bold">All ${items.length} objects in the array are valid and conform to the selected schema.</p>`;
   } else {
     result.innerHTML = `<p class="message">${invalidCount} of ${items.length} object(s) failed validation:</p>` + html;
   }
